@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install minimal dependencies
+        run: pip install -r requirements-minimal.txt ruff
+
+      # Full requirements.txt (torch, mcp, fastapi, mlflow, ...) is
+      # deliberately NOT installed in this fast CI job -- the pure-Python
+      # test suite (feature engineering, backtest, risk, walk-forward,
+      # baseline model) covers the system's core correctness without
+      # needing heavyweight ML/serving deps in every CI run. See
+      # `full-system` job below for the complete install + smoke test.
+      - name: Lint
+        run: ruff check src/ tests/
+
+      - name: Run tests
+        run: pytest tests/ -v --cov=quantdesk --cov-report=term-missing
+
+  full-system:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install full dependencies
+        run: pip install -r requirements.txt
+
+      - name: Smoke test full training pipeline (synthetic data, no API keys needed)
+        env:
+          QUANTDESK_DB_PATH: /tmp/ci_quantdesk.db
+          QUANTDESK_MODEL_DIR: /tmp/ci_model_registry
+          QUANTDESK_START_DATE: "2020-01-01"
+          QUANTDESK_END_DATE: "2023-01-01"
+        run: |
+          python -m quantdesk.model_agent.train --ticker AAPL \
+            --start "$QUANTDESK_START_DATE" --end "$QUANTDESK_END_DATE"
+
+      - name: Import-check MCP servers and serving/dashboard modules
+        run: |
+          python -c "import quantdesk.data_agent.server"
+          python -c "import quantdesk.feature_agent.server"
+          python -c "import quantdesk.model_agent.server"
+          python -c "import quantdesk.backtest_agent.server"
+          python -c "import quantdesk.risk_agent.server"
+          python -c "import quantdesk.orchestrator.orchestrator"
+          python -c "import quantdesk.serving.api"

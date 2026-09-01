@@ -1,0 +1,8 @@
+# Minimal deps to run the pure-Python/pandas/sklearn parts of the test
+# suite (features, backtest, risk, walk-forward, baseline model) without
+# installing torch/mcp/fastapi/mlflow. Useful for a fast local sanity check
+# or a lightweight CI job. Install requirements.txt for the full system.
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+pytest>=8.0
