@@ -7,6 +7,10 @@ Claude-driven orchestrator, feeding a walk-forward-validated PyTorch model
 through a small but real MLOps pipeline (versioned registry, FastAPI serving,
 monitoring dashboard, gated auto-retraining).
 
+![How it works: LLM orchestrator calling five MCP agent servers, then a promotion gate](docs/media/how-it-works.gif)
+
+*Animated overview of the system's flow (an illustration, not a screen recording).*
+
 Built end-to-end using [Claude Code](https://claude.com/product/claude-code)
 — see [§ How this was built](#how-this-was-built).
 
