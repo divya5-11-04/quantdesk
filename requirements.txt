@@ -11,7 +11,7 @@ xgboost>=2.0
 torch>=2.2
 
 # MCP + Claude orchestration
-mcp>=1.2.0
+mcp>=1.2,<2  # 2.x renamed FastMCP and changed other APIs
 anthropic>=0.40.0
 
 # Serving
