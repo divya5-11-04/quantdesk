@@ -91,6 +91,11 @@ class SequenceModel:
         self._std: np.ndarray | None = None
         torch.manual_seed(self.config.random_state)
 
+    @property
+    def context_rows(self) -> int:
+        """Rows of history needed before the first row that can be scored."""
+        return self.config.seq_len - 1
+
     def _standardize_fit(self, X: np.ndarray) -> np.ndarray:
         self._mean = X.mean(axis=0)
         self._std = X.std(axis=0)

@@ -63,6 +63,7 @@ def run_walk_forward(
 
     ``model_factory`` must return a fresh, unfit model instance implementing
     ``.fit(X, y)`` and ``.predict_proba(X) -> np.ndarray`` (see BaselineModel).
+    A model that needs history to score a row declares it as ``context_rows``.
     A fresh model is trained per fold -- this is intentionally more
     expensive than one train/test split, because it's the only way to get
     an honest read on out-of-sample performance over time.
@@ -75,11 +76,18 @@ def run_walk_forward(
         walk_forward_splits(len(frame), train_window, test_window, step)
     ):
         X_train, y_train = X_all.iloc[train_idx], y_all.iloc[train_idx]
-        X_test, y_test = X_all.iloc[test_idx], y_all.iloc[test_idx]
+        y_test = y_all.iloc[test_idx]
 
         model = model_factory()
         model.fit(X_train, y_train)
-        proba = model.predict_proba(X_test)
+        # Sequence models need the days before the first test day to score it. Those rows are
+        # features from the past, so passing them leaks nothing; no labels are involved.
+        context = getattr(model, "context_rows", 0)
+        if context > test_idx[0]:
+            raise ValueError(f"model needs {context} rows of history, only {test_idx[0]} exist")
+        proba = model.predict_proba(X_all.iloc[test_idx[0] - context : test_idx[-1] + 1])
+        if len(proba) != len(test_idx):
+            raise ValueError(f"expected {len(test_idx)} predictions, got {len(proba)}")
         preds = (proba >= 0.5).astype(int)
         accuracy = float((preds == y_test.values).mean())
 
