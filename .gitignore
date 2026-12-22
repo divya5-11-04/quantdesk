@@ -12,6 +12,7 @@ venv/
 data/quantdesk.db
 model_registry/
 mlruns/
+mlflow.db
 mlartifacts/
 *.log
 

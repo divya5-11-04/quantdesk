@@ -22,7 +22,7 @@ MODEL_REGISTRY_DIR = Path(
     os.environ.get("QUANTDESK_MODEL_DIR", ROOT_DIR / "model_registry")
 )
 MLFLOW_TRACKING_URI = os.environ.get(
-    "MLFLOW_TRACKING_URI", f"file://{ROOT_DIR / 'mlruns'}"
+    "MLFLOW_TRACKING_URI", f"sqlite:///{(ROOT_DIR / 'mlflow.db').as_posix()}"
 )
 
 # ---------------------------------------------------------------------------
