@@ -14,7 +14,6 @@ import json
 import uuid
 
 import pandas as pd
-
 from mcp.server.fastmcp import FastMCP
 
 from quantdesk.backtest_agent.backtest import (

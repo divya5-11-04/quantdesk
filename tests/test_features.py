@@ -1,4 +1,3 @@
-import numpy as np
 import pandas as pd
 
 from quantdesk.feature_agent.features import build_features, build_target, make_training_frame

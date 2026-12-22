@@ -16,7 +16,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from quantdesk.config import DEFAULT_TICKERS, DEFAULT_LOOKBACK_DAYS
+from quantdesk.config import DEFAULT_LOOKBACK_DAYS, DEFAULT_TICKERS
 from quantdesk.data_agent.fetch import fetch_ohlcv
 from quantdesk.db import init_db, read_ohlcv, upsert_ohlcv
 from quantdesk.utils.logging import get_logger
